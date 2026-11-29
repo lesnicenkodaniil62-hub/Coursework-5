@@ -3,8 +3,9 @@
 Tests of the habits app.
 """
 
-import pytest
 from datetime import time
+
+import pytest
 from django.core.exceptions import ValidationError
 
 from habits.models import Habit
@@ -31,26 +32,37 @@ class TestHabitModel:
         assert "periodicity" in exc_info.value.message_dict
 
     def test_validator_pleasant_has_no_reward(self, user):
-        habit = Habit(owner=user, place="Дом", time=time(8, 0), action="Тест", execution_time=60, is_pleasant=True,
-                      reward="Кофе")
+        habit = Habit(
+            owner=user, place="Дом", time=time(8, 0), action="Тест", execution_time=60, is_pleasant=True, reward="Кофе"
+        )
         with pytest.raises(ValidationError) as exc_info:
             habit.clean()
         assert "reward" in exc_info.value.message_dict
 
     def test_validator_reward_and_related(self, user):
-        pleasant = Habit.objects.create(owner=user, place="Дом", time=time(21, 0), action="Ванна", is_pleasant=True,
-                                        execution_time=60)
-        habit = Habit(owner=user, place="Дом", time=time(8, 0), action="Тест", execution_time=60, reward="Кофе",
-                      related_habit=pleasant)
+        pleasant = Habit.objects.create(
+            owner=user, place="Дом", time=time(21, 0), action="Ванна", is_pleasant=True, execution_time=60
+        )
+        habit = Habit(
+            owner=user,
+            place="Дом",
+            time=time(8, 0),
+            action="Тест",
+            execution_time=60,
+            reward="Кофе",
+            related_habit=pleasant,
+        )
         with pytest.raises(ValidationError) as exc_info:
             habit.clean()
         assert "related_habit" in exc_info.value.message_dict
 
     def test_validator_related_not_pleasant(self, user):
-        not_pleasant = Habit.objects.create(owner=user, place="Парк", time=time(7, 0), action="Бег", execution_time=60,
-                                            is_pleasant=False)
-        habit = Habit(owner=user, place="Дом", time=time(8, 0), action="Тест", execution_time=60,
-                      related_habit=not_pleasant)
+        not_pleasant = Habit.objects.create(
+            owner=user, place="Парк", time=time(7, 0), action="Бег", execution_time=60, is_pleasant=False
+        )
+        habit = Habit(
+            owner=user, place="Дом", time=time(8, 0), action="Тест", execution_time=60, related_habit=not_pleasant
+        )
         with pytest.raises(ValidationError) as exc_info:
             habit.clean()
         assert "related_habit" in exc_info.value.message_dict
@@ -85,8 +97,9 @@ class TestHabitAPI:
         assert response.status_code in (403, 404)
 
     def test_public_habits_read_only(self, api_client, other_user):
-        habit = Habit.objects.create(owner=other_user, place="Офис", time=time(12, 0), action="Вода", execution_time=60,
-                                     is_public=True)
+        habit = Habit.objects.create(
+            owner=other_user, place="Офис", time=time(12, 0), action="Вода", execution_time=60, is_public=True
+        )
         response = api_client.get("/api/public/habits/")
         assert response.status_code == 200
         assert any(h["id"] == habit.id for h in response.data["results"])
