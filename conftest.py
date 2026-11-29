@@ -4,6 +4,7 @@ Common fixtures for tests.
 """
 
 import pytest
+
 from users.models import User, UserProfile
 
 
@@ -27,6 +28,7 @@ def other_user(db):
 def api_client(user: User):
     """Авторизованный API-клиент."""
     from rest_framework.test import APIClient
+
     client = APIClient()
     client.force_authenticate(user=user)
     return client

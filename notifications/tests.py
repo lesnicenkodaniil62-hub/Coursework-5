@@ -3,13 +3,14 @@
 Tests of the notifications app.
 """
 
-import pytest
 from datetime import time
 from unittest.mock import patch
 
+import pytest
+
 from habits.models import Habit
-from notifications.tasks import send_habit_reminders
 from notifications.models import ReminderLog
+from notifications.tasks import send_habit_reminders
 
 
 @pytest.mark.django_db
@@ -28,6 +29,7 @@ class TestNotificationsTask:
 
         with patch("notifications.tasks.timezone.localtime") as mock_now:
             from django.utils import timezone
+
             mock_dt = timezone.now().replace(hour=8, minute=0, second=0, microsecond=0)
             mock_now.return_value = mock_dt
 
@@ -50,6 +52,7 @@ class TestNotificationsTask:
         )
 
         from django.utils import timezone
+
         today = timezone.localtime().date()
         ReminderLog.objects.create(habit=habit, sent_date=today)
 

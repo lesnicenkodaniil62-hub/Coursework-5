@@ -5,6 +5,7 @@ Tests of the users app.
 
 import pytest
 from rest_framework.test import APIClient
+
 from users.models import User
 
 
