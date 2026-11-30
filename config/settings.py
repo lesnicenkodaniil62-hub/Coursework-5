@@ -1,4 +1,4 @@
-﻿"""
+"""
 Настройки Django-проекта «Трекер привычек».
 Django settings for the Habit Tracker project.
 """
@@ -11,21 +11,18 @@ from dotenv import load_dotenv
 
 # ============================================
 # Базовая директория проекта
-# ============================================
 # Base directory of the project
 # ============================================
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # ============================================
 # Загрузка переменных окружения из .env
-# ============================================
 # Load environment variables from .env
 # ============================================
 load_dotenv(BASE_DIR / ".env", override=True)
 
 # ============================================
 # Безопасность: секретный ключ, режим отладки, хосты
-# ============================================
 # Security: secret key, debug mode, allowed hosts
 # ============================================
 SECRET_KEY = os.getenv("SECRET_KEY", "unsafe-dev-key")
@@ -34,13 +31,11 @@ ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1,testserver").spl
 
 # ============================================
 # Приложения
-# ============================================
 # Applications
 # ============================================
 INSTALLED_APPS = [
     # ============================================
     # Стандартные приложения Django
-    # ============================================
     # Built-in Django applications
     # ============================================
     "django.contrib.admin",
@@ -51,7 +46,6 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     # ============================================
     # Сторонние приложения
-    # ============================================
     # Third-party applications
     # ============================================
     "rest_framework",
@@ -61,18 +55,15 @@ INSTALLED_APPS = [
     "drf_yasg",
     # ============================================
     # Наши приложения
-    # ============================================
     # Our applications
     # ============================================
     "users",
     "habits",
     "notifications",
-
 ]
 
 # ============================================
 # Промежуточное ПО
-# ============================================
 # Middleware
 # ============================================
 MIDDLEWARE = [
@@ -88,6 +79,10 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = "config.urls"
 
+# ============================================
+# Шаблоны
+# Templates
+# ============================================
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
@@ -107,7 +102,6 @@ WSGI_APPLICATION = "config.wsgi.application"
 
 # ============================================
 # База данных PostgreSQL
-# ============================================
 # PostgreSQL database
 # ============================================
 DATABASES = {
@@ -121,8 +115,16 @@ DATABASES = {
     }
 }
 
+# ============================================
+# Кастомная модель пользователя
+# Custom user model
+# ============================================
 AUTH_USER_MODEL = "users.User"
 
+# ============================================
+# Валидаторы паролей
+# Password validators
+# ============================================
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
@@ -131,9 +133,8 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 # ============================================
-# DRF и JWT
-# ============================================
-# DRF and JWT
+# DRF: JWT-аутентификация, права по умолчанию, фильтры
+# DRF: JWT authentication, default permissions, filters
 # ============================================
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ("rest_framework_simplejwt.authentication.JWTAuthentication",),
@@ -141,6 +142,10 @@ REST_FRAMEWORK = {
     "DEFAULT_FILTER_BACKENDS": ("django_filters.rest_framework.DjangoFilterBackend",),
 }
 
+# ============================================
+# Настройки SimpleJWT
+# SimpleJWT settings
+# ============================================
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=60),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=1),
@@ -148,9 +153,8 @@ SIMPLE_JWT = {
 }
 
 # ============================================
-# Кэш и Celery
-# ============================================
-# Cache and Celery
+# Кэш через локальный Redis (база /1)
+# Cache via local Redis (database /1)
 # ============================================
 CACHES = {
     "default": {
@@ -159,6 +163,10 @@ CACHES = {
     }
 }
 
+# ============================================
+# Celery: брокер и бэкенд результатов через Redis
+# Celery: broker and result backend via Redis
+# ============================================
 CELERY_BROKER_URL = os.getenv("CELERY_BROKER_URL", "redis://127.0.0.1:6379/0")
 CELERY_RESULT_BACKEND = os.getenv("CELERY_RESULT_BACKEND", "redis://127.0.0.1:6379/0")
 CELERY_ACCEPT_CONTENT = ["json"]
@@ -167,15 +175,13 @@ CELERY_RESULT_SERIALIZER = "json"
 CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
 
 # ============================================
-# Telegram
-# ============================================
-# Telegram
+# Telegram: токен бота для рассылки напоминаний
+# Telegram: bot token used for reminder delivery
 # ============================================
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
 
 # ============================================
 # CORS: разрешённые домены фронтенда
-# ============================================
 # CORS: allowed frontend origins
 # ============================================
 CORS_ALLOWED_ORIGINS = os.getenv("CORS_ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(",")
@@ -183,7 +189,6 @@ CORS_ALLOW_CREDENTIALS = True
 
 # ============================================
 # Почта (Mail.ru, SMTP через SSL)
-# ============================================
 # Email (Mail.ru, SMTP over SSL)
 # ============================================
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
@@ -197,7 +202,6 @@ DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", EMAIL_HOST_USER)
 
 # ============================================
 # Интернационализация и часовой пояс
-# ============================================
 # Internationalization and time zone
 # ============================================
 LANGUAGE_CODE = "ru-ru"
@@ -208,7 +212,6 @@ CELERY_TIMEZONE = TIME_ZONE
 
 # ============================================
 # Статика и медиа
-# ============================================
 # Static and media files
 # ============================================
 STATIC_URL = "static/"
@@ -220,7 +223,6 @@ MEDIA_ROOT = BASE_DIR / "media"
 
 # ============================================
 # Первичный ключ по умолчанию
-# ============================================
 # Default primary key field type
 # ============================================
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

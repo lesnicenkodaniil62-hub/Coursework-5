@@ -1,14 +1,38 @@
-﻿[tool.black]
+# ============================================
+# Black — форматирование кода
+# ============================================
+[tool.black]
 line-length = 119
 target-version = ['py312']
-extend-exclude = '/(\.eggs|\.git|\.hg|\.mypy_cache|\.tox|\.venv|venv|_build|buck-out|build|dist|migrations)/'
+extend-exclude = '''
+/(
+    \.eggs
+  | \.git
+  | \.hg
+  | \.mypy_cache
+  | \.tox
+  | \.venv
+  | venv
+  | _build
+  | buck-out
+  | build
+  | dist
+  | migrations
+)/
+'''
 
+# ============================================
+# isort — сортировка импортов
+# ============================================
 [tool.isort]
 profile = "black"
 line_length = 119
 known_third_party = ["django", "rest_framework"]
 skip = ["venv", ".venv", "migrations"]
 
+# ============================================
+# mypy — проверка типов
+# ============================================
 [tool.mypy]
 plugins = ["mypy_django_plugin.main"]
 python_version = "3.12"
@@ -19,17 +43,29 @@ warn_unused_configs = true
 check_untyped_defs = true
 exclude = ["venv", ".venv", "migrations"]
 
+# ============================================
+# Модели наших приложений проверяем строго
+# ============================================
 [[tool.mypy.overrides]]
-module = ["users.models", "habits.models"]
+module = ["users.models", "habits.models", "notifications.models"]
 ignore_errors = false
 
+# ============================================
+# django-stubs — плагин типизации Django
+# ============================================
 [tool.django-stubs]
 django_settings_module = "config.settings"
 
+# ============================================
+# pytest — запуск тестов
+# ============================================
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings"
 python_files = ["tests.py", "test_*.py", "*_tests.py"]
 
+# ============================================
+# coverage — измерение покрытия и исключения
+# ============================================
 [tool.coverage.run]
 source = ["users", "habits", "notifications", "config"]
 omit = [
@@ -42,6 +78,9 @@ omit = [
     "config/celery.py",
 ]
 
+# ============================================
+# Порог покрытия — не ниже 80 процентов
+# ============================================
 [tool.coverage.report]
 fail_under = 80
 show_missing = true
