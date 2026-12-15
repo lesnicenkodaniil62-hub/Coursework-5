@@ -16,13 +16,19 @@ services:
     env_file:
       - .env
     environment:
+      # ============================================
+      # ВАЖНО: используем DB_USER, а не USER
+      # IMPORTANT: use DB_USER, not USER
+      # (USER — системная переменная Linux, она конфликтует)
+      # (USER is a Linux system variable, it conflicts)
+      # ============================================
       POSTGRES_DB: ${NAME}
-      POSTGRES_USER: ${USER}
+      POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${PASSWORD}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${USER} -d ${NAME}"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${NAME}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -62,6 +68,10 @@ services:
     env_file:
       - .env
     environment:
+      # ============================================
+      # Переопределяем для внутренней Docker-сети
+      # Override for internal Docker network
+      # ============================================
       HOST: db
       CELERY_BROKER_URL: redis://redis:6379/0
       CELERY_RESULT_BACKEND: redis://redis:6379/0
@@ -81,8 +91,8 @@ services:
       - habits_network
 
   # ============================================
-  # Сервис Nginx
-  # Nginx Service
+  # Сервис Nginx (раздача статики и проксирование)
+  # Nginx service (static files and proxying)
   # ============================================
   nginx:
     image: nginx:alpine

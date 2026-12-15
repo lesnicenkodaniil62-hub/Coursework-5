@@ -133,7 +133,7 @@ jobs:
           SECRET_KEY: ${{ secrets.SECRET_KEY }}
           DEBUG: "False"
           NAME: test_db
-          USER: test_user
+          DB_USER: test_user
           PASSWORD: test_password
           HOST: localhost
           PORT: 5432
@@ -212,7 +212,7 @@ jobs:
             # 1. Install Docker if not present
             # ============================================
             if ! command -v docker &> /dev/null; then
-                echo "Docker не найден. Устанавливаем Docker..."
+                echo "Docker not found. Installing Docker..."
                 curl -fsSL https://get.docker.com -o get-docker.sh
                 sudo sh get-docker.sh
                 sudo usermod -aG docker $USER
@@ -225,14 +225,22 @@ jobs:
             sudo docker compose down || true
 
             # ============================================
-            # 3. Создаём .env файл с данными из GitHub Secrets
-            # 3. Create .env file with data from GitHub Secrets
+            # 3. Удаляем старый volume PostgreSQL
+            # (чтобы база создалась с правильным паролем)
+            # 3. Remove old PostgreSQL volume
+            # (so the database is created with the correct password)
+            # ============================================
+            sudo docker volume rm habits_project_postgres_data 2>/dev/null || true
+
+            # ============================================
+            # 4. Создаём .env файл с данными из GitHub Secrets
+            # 4. Create .env file with data from GitHub Secrets
             # ============================================
             cat > .env << EOF
             SECRET_KEY=${{ secrets.SECRET_KEY }}
             DEBUG=False
             NAME=${{ secrets.DB_NAME }}
-            USER=${{ secrets.DB_USER }}
+            DB_USER=${{ secrets.DB_USER }}
             PASSWORD=${{ secrets.DB_PASSWORD }}
             HOST=db
             PORT=5432
@@ -247,25 +255,25 @@ jobs:
             EOF
 
             # ============================================
-            # 4. Собираем и запускаем контейнеры
-            # 4. Build and start containers
+            # 5. Собираем и запускаем контейнеры
+            # 5. Build and start containers
             # ============================================
             sudo docker compose up -d --build
 
             # ============================================
-            # 5. Применяем миграции
-            # 5. Apply migrations
+            # 6. Применяем миграции
+            # 6. Apply migrations
             # ============================================
             sudo docker compose exec -T web python manage.py migrate --noinput
 
             # ============================================
-            # 6. Собираем статику
-            # 6. Collect static files
+            # 7. Собираем статику
+            # 7. Collect static files
             # ============================================
             sudo docker compose exec -T web python manage.py collectstatic --noinput
 
             # ============================================
-            # 7. Проверяем статус контейнеров
-            # 7. Check container status
+            # 8. Проверяем статус контейнеров
+            # 8. Check container status
             # ============================================
             sudo docker compose ps
