@@ -1,0 +1,174 @@
+# ============================================
+# Docker Compose для Трекера привычек
+# Docker Compose for Habits Tracker
+# ============================================
+services:
+  # ============================================
+  # Сервис базы данных PostgreSQL
+  # PostgreSQL database service
+  # ============================================
+  db:
+    image: postgres:16
+    container_name: habits_db
+    restart: unless-stopped
+    expose:
+      - "5432"
+    env_file:
+      - .env
+    environment:
+      POSTGRES_DB: ${NAME}
+      POSTGRES_USER: ${USER}
+      POSTGRES_PASSWORD: ${PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${USER} -d ${NAME}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - habits_network
+
+  # ============================================
+  # Сервис Redis (брокер задач + кэш)
+  # Redis service (task broker + cache)
+  # ============================================
+  redis:
+    image: redis:7-alpine
+    container_name: habits_redis
+    restart: unless-stopped
+    expose:
+      - "6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - habits_network
+
+  # ============================================
+  # Основной сервис Django (веб-приложение)
+  # Main Django service (web application)
+  # ============================================
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: habits_web
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      HOST: db
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+    volumes:
+      - media_data:/app/media
+      - static_data:/app/staticfiles
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: >
+      sh -c "python manage.py migrate --noinput &&
+             python manage.py collectstatic --noinput &&
+             gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3"
+    networks:
+      - habits_network
+
+  # ============================================
+  # Сервис Nginx
+  # Nginx Service
+  # ============================================
+  nginx:
+    image: nginx:alpine
+    container_name: habits_nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - static_data:/app/staticfiles:ro
+      - media_data:/app/media:ro
+    depends_on:
+      - web
+    networks:
+      - habits_network
+
+  # ============================================
+  # Celery worker (асинхронные задачи)
+  # Celery worker (async tasks)
+  # ============================================
+  celery_worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: habits_celery_worker
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      HOST: db
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+    volumes:
+      - media_data:/app/media
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: celery -A config worker -l info -P eventlet
+    networks:
+      - habits_network
+
+  # ============================================
+  # Celery beat (планировщик периодических задач)
+  # Celery beat (periodic tasks scheduler)
+  # ============================================
+  celery_beat:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: habits_celery_beat
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      HOST: db
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: celery -A config beat -l info
+    networks:
+      - habits_network
+
+# ============================================
+# Volumes для сохранности данных
+# Volumes for data persistence
+# ============================================
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+  media_data:
+    driver: local
+  static_data:
+    driver: local
+
+# ============================================
+# Общая сеть для всех сервисов
+# Common network for all services
+# ============================================
+networks:
+  habits_network:
+    driver: bridge
