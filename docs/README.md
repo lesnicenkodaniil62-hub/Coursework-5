@@ -110,7 +110,7 @@ ALLOWED_HOSTS=localhost,127.0.0.1,testserver
 
 **PostgreSQL**
 NAME=habits_tracker_db
-USER=postgres
+DB_USER=postgres
 PASSWORD=your_db_password
 HOST=localhost
 PORT=5432
