@@ -108,7 +108,7 @@ DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
         "NAME": os.getenv("NAME", "habits_tracker_db"),
-        "USER": os.getenv("USER", "postgres"),
+        "USER": os.getenv("DB_USER", "postgres"),
         "PASSWORD": os.getenv("PASSWORD", ""),
         "HOST": os.getenv("HOST", "localhost"),
         "PORT": os.getenv("PORT", "5432"),
