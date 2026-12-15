@@ -1,0 +1,36 @@
+[
+  {
+    "model": "users.user",
+    "pk": 900,
+    "fields": {
+      "username": "fixture_test_user",
+      "email": "fixture@test.com",
+      "password": "pbkdf2_sha256$600000$dummy$dummy=",
+      "is_active": true
+    }
+  },
+  {
+    "model": "users.userprofile",
+    "pk": 900,
+    "fields": {
+      "user": 900,
+      "telegram_chat_id": "111222333"
+    }
+  },
+  {
+    "model": "habits.habit",
+    "pk": 900,
+    "fields": {
+      "owner": 900,
+      "place": "Тестовая кухня",
+      "time": "08:00:00",
+      "action": "Тестовая привычка из фикстуры",
+      "is_pleasant": false,
+      "related_habit": null,
+      "periodicity": 1,
+      "reward": "Тестовый кофе",
+      "execution_time": 60,
+      "is_public": true
+    }
+  }
+]
